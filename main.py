@@ -1,24 +1,24 @@
-"""Write the entry line to /output/entry.txt.
+"""Emit the outage alert the on-call channel deserves."""
 
-The competition gate reads /output/entry.txt and requires UTF-8 text of
-1 to 140 characters. This program writes exactly that one line there,
-creating the output directory first when it does not exist yet.
-"""
+from pathlib import Path
 
-import os
-
-LINE = 'Cache Cleared Itself (now every user is the load test)'
+ALERT = "Cache Cleared Itself (now every user is the load test)"
+CHAR_LIMIT = 140
 
 
-def main() -> None:
-    # The gate counts every character, so keep the entry to one bare line:
-    # no newline, no padding, and well inside the 140-character cap.
-    assert LINE == LINE.strip() and "\n" not in LINE
-    assert 1 <= len(LINE) <= 140, len(LINE)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(LINE)
+def render_alert() -> str:
+    headline = ALERT.split(" (", 1)[0]
+    assert len(headline.split()) == 3, headline
+    assert 0 < len(ALERT) <= CHAR_LIMIT
+    assert ALERT.endswith(")")
+    return ALERT
+
+
+def publish() -> None:
+    destination = Path("/output/entry.txt")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(render_alert(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    publish()
